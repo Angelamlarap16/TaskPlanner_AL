@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap');
+
+:root {
+    --bg-arena: #FDFBF7;         /* Fondo general neutro */
+    --texto-marron: #3E2723;     /* Texto y acentos */
+    --verde-salvia: #87A96B;     /* Acción principal / Éxito */
+    --verde-hover: #75955a;      /* Verde salvia oscuro para hover */
+    --terracota: #E2725B;        /* Acción secundaria / Eliminar */
+    --terracota-hover: #c65e49;  /* Terracota oscuro para hover */
+    --bg-tarjeta: #FFFFFF;       /* Fondo puro para tarjetas */
+    --borde-claro: #e5e0d8;      /* Bordes sutiles adaptados al arena */
+
+    --fuente-titulos: 'Poppins', sans-serif;
+    --fuente-cuerpo: 'Inter', sans-serif;
+}
