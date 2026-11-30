@@ -8,14 +8,15 @@ import java.time.LocalDate;
 
 public record TaskRequestDto(
     @NotBlank(message = "El nombre de la tarea es obligatorio.")
-    @Size(max = 100, message = "El nombre no puede superar 100 caracteres.")
+    @Size(min = 9, max = 100, message = "El nombre debe tener entre 9 y 100 caracteres.")
     String nombre,
 
     @NotBlank(message = "La descripción es obligatoria.")
+    @Size(min = 16, message = "La descripción debe tener al menos 16 caracteres.")
     String descripcion,
 
     @NotBlank(message = "El responsable es obligatorio.")
-    @Size(max = 100, message = "El responsable no puede superar 100 caracteres.")
+    @Size(min = 9, max = 100, message = "El responsable debe tener entre 9 y 100 caracteres.")
     String asignadoA,
 
     @NotBlank(message = "La categoría es obligatoria.")
@@ -41,4 +42,10 @@ public record TaskRequestDto(
         message = "Prioridad no válida."
     )
     String prioridad
-) {}
+) {
+    public TaskRequestDto {
+        nombre = nombre == null ? null : nombre.trim();
+        descripcion = descripcion == null ? null : descripcion.trim();
+        asignadoA = asignadoA == null ? null : asignadoA.trim();
+    }
+}
