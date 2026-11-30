@@ -23,6 +23,7 @@ export class TaskFormView {
         modalElement = null,
         titleElement = null,
         feedbackElement = null,
+        priorityDotElement = null,
         formElement,
         cancelButtonElement = null,
         submitButtonElement = null,
@@ -32,6 +33,7 @@ export class TaskFormView {
         this.modalElement = modalElement;
         this.titleElement = titleElement;
         this.feedbackElement = feedbackElement;
+        this.priorityDotElement = priorityDotElement;
         this.formElement = formElement;
         this.cancelButtonElement = cancelButtonElement;
         this.submitButtonElement = submitButtonElement;
@@ -68,6 +70,9 @@ export class TaskFormView {
         this.formElement.addEventListener('change', event => {
             const fieldName = event.target?.name;
             if (fieldName) this.clearFieldError(fieldName);
+            if (fieldName === 'prioridad') {
+                this.syncPriorityDot(event.target.value);
+            }
         });
 
         this.formElement.addEventListener('submit', event => {
@@ -170,6 +175,12 @@ export class TaskFormView {
         this.feedbackElement.hidden = true;
     }
 
+    syncPriorityDot(priority) {
+        if (this.priorityDotElement) {
+            this.priorityDotElement.dataset.prioridad = priority || 'baja';
+        }
+    }
+
     openForCreate(triggerElement = null) {
         if (!this.formElement) return;
 
@@ -178,7 +189,11 @@ export class TaskFormView {
         if (this.titleElement) {
             this.titleElement.textContent = 'Nueva tarea';
         }
+        if (this.submitButtonElement) {
+            this.submitButtonElement.textContent = 'Asignar tarea';
+        }
         this.formElement.reset();
+        this.syncPriorityDot(this.formElement.elements.prioridad?.value);
         this.clearAllFieldErrors();
         this.clearModalFeedback();
         this.openModal();
@@ -192,6 +207,9 @@ export class TaskFormView {
         if (this.titleElement) {
             this.titleElement.textContent = 'Modificar tarea';
         }
+        if (this.submitButtonElement) {
+            this.submitButtonElement.textContent = 'Guardar cambios';
+        }
 
         this.clearAllFieldErrors();
         this.clearModalFeedback();
@@ -200,10 +218,11 @@ export class TaskFormView {
         elements.nombre.value = task.nombre ?? '';
         elements.descripcion.value = task.descripcion ?? '';
         elements.asignado.value = task.asignadoA ?? '';
-        elements.categoria.value = task.categoria ?? 'Medico';
+        elements.categoria.value = task.categoria ?? 'Otro';
         elements.fecha.value = task.fechaDeEntrega ?? '';
         elements.estado.value = task.estado ?? '';
         elements.prioridad.value = task.prioridad ?? 'baja';
+        this.syncPriorityDot(elements.prioridad.value);
 
         this.openModal();
     }

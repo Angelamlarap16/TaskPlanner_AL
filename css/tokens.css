@@ -23,6 +23,11 @@
     --acento-terracota: var(--terracota);
     --acento-terracota-hover: #8C3721;
 
+    /* Colores exclusivos de prioridad */
+    --prioridad-alta: #C74747;
+    --prioridad-media: #D98625;
+    --prioridad-baja: #8DBD3F;
+
     --sombra-suave: 0 6px 20px rgba(48, 75, 50, 0.07);
     --sombra-tarjeta: 0 2px 8px rgba(48, 75, 50, 0.05);
     --radio-contenedor: 16px;

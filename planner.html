@@ -80,11 +80,12 @@
                     <label for="categoria">Categoría:</label>
                     <select id="categoria" name="categoria">
                         <!-- Cada categoría tiene un valor distinto para mostrar su etiqueta en la tarjeta. -->
-                        <option value="Medico">🩺 Control Médico</option>
-                        <option value="Medicinas">💊 Medicinas</option>
-                        <option value="Alimentacion">🥩 Alimentación</option>
-                        <option value="Paseo">🦮 Paseos / Rutina</option>
-                        <option value="Higiene">🛁 Higiene</option>
+                        <option value="Medico">Control Médico</option>
+                        <option value="Medicinas">Medicinas</option>
+                        <option value="Alimentacion">Alimentación</option>
+                        <option value="Paseo">Paseos / Rutina</option>
+                        <option value="Higiene">Higiene</option>
+                        <option value="Otro">Otro</option>
                     </select>
                 </div>
 
@@ -107,17 +108,64 @@
                 </div>
                 <div>
                     <label for="prioridad">Prioridad:</label>
-                    <select id="prioridad" name="prioridad">
-                        <option value="baja">Baja</option>
-                        <option value="media">Media</option>
-                        <option value="alta">Alta</option>
-                    </select>
+                    <div class="priority-select-wrap">
+                        <span id="form-priority-dot" class="priority-dot" data-prioridad="baja" aria-hidden="true"></span>
+                        <select id="prioridad" name="prioridad">
+                            <option value="baja">Baja</option>
+                            <option value="media">Media</option>
+                            <option value="alta">Alta</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="modal-actions">
                     <button type="button" id="btn-cancelar-tarea" class="btn-cancelar">Cancelar</button>
                     <button type="submit" id="btn-guardar-tarea" class="btn-asignar">Asignar tarea</button>
                 </div>
             </form>
+        </section>
+    </dialog>
+
+    <dialog id="modal-revision-tarea" class="task-modal task-modal-review" aria-labelledby="modal-revision-titulo">
+        <section class="seccion-formulario">
+            <h2 id="modal-revision-titulo">Detalle de la tarea</h2>
+            <dl class="review-details">
+                <div class="review-item review-item-full">
+                    <dt>Nombre</dt>
+                    <dd id="revision-nombre"></dd>
+                </div>
+                <div class="review-item review-item-full">
+                    <dt>Descripción</dt>
+                    <dd id="revision-descripcion"></dd>
+                </div>
+                <div class="review-item">
+                    <dt>Responsable</dt>
+                    <dd id="revision-responsable"></dd>
+                </div>
+                <div class="review-item">
+                    <dt>Categoría</dt>
+                    <dd id="revision-categoria"></dd>
+                </div>
+                <div class="review-item">
+                    <dt>Fecha límite</dt>
+                    <dd id="revision-fecha"></dd>
+                </div>
+                <div class="review-item">
+                    <dt>Estado</dt>
+                    <dd id="revision-estado"></dd>
+                </div>
+                <div class="review-item">
+                    <dt>Prioridad</dt>
+                    <dd class="review-priority">
+                        <span id="revision-prioridad-dot" class="priority-dot" data-prioridad="baja" aria-hidden="true"></span>
+                        <span id="revision-prioridad"></span>
+                    </dd>
+                </div>
+            </dl>
+            <div class="modal-actions review-actions">
+                <button type="button" id="btn-cancelar-revision" class="btn-cancelar">Cancelar</button>
+                <button type="button" id="btn-eliminar-revision" class="btn-eliminar-confirmar">Eliminar</button>
+                <button type="button" id="btn-modificar-revision" class="btn-asignar">Modificar</button>
+            </div>
         </section>
     </dialog>
 

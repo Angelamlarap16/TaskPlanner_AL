@@ -26,11 +26,19 @@ export const STATUS_LABELS = new Map([
 
 // Etiquetas visibles para las categorías de tareas.
 export const CATEGORY_LABELS = new Map([
-    ['Medico', '🩺 Control Médico'],
-    ['Medicinas', '💊 Medicinas'],
-    ['Alimentacion', '🥩 Alimentación'],
-    ['Paseo', '🦮 Paseos / Rutina'],
-    ['Higiene', '🛁 Higiene']
+    ['Medico', 'Control Médico'],
+    ['Medicinas', 'Medicinas'],
+    ['Alimentacion', 'Alimentación'],
+    ['Paseo', 'Paseos / Rutina'],
+    ['Higiene', 'Higiene'],
+    ['Otro', 'Otro']
+]);
+
+// Etiquetas visibles para las prioridades de tareas.
+export const PRIORITY_LABELS = new Map([
+    ['baja', 'Baja'],
+    ['media', 'Media'],
+    ['alta', 'Alta']
 ]);
 
 export const VALIDATION_MESSAGES = Object.freeze({
