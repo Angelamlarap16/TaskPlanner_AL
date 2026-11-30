@@ -128,6 +128,7 @@
     <dialog id="modal-revision-tarea" class="task-modal task-modal-review" aria-labelledby="modal-revision-titulo">
         <section class="seccion-formulario">
             <h2 id="modal-revision-titulo">Detalle de la tarea</h2>
+            <div id="modal-review-feedback" class="planner-feedback" role="status" aria-live="polite" hidden></div>
             <dl class="review-details">
                 <div class="review-item review-item-full">
                     <dt>Nombre</dt>
@@ -151,7 +152,9 @@
                 </div>
                 <div class="review-item">
                     <dt>Estado</dt>
-                    <dd id="revision-estado"></dd>
+                    <dd>
+                        <select id="revision-estado" aria-label="Cambiar estado de la tarea"></select>
+                    </dd>
                 </div>
                 <div class="review-item">
                     <dt>Prioridad</dt>

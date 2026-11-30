@@ -1,4 +1,4 @@
-import { CATEGORY_LABELS, PRIORITY_LABELS, STATUS_LABELS } from './config/taskConstants.js';
+import { BOARD_COLUMNS, CATEGORY_LABELS, PRIORITY_LABELS, STATUS_LABELS } from './config/taskConstants.js';
 import { LocalTaskRepository } from './storage/localTaskRepository.js';
 import { TaskService } from './services/taskService.js';
 import { BoardView } from './ui/boardView.js';
@@ -25,8 +25,9 @@ if (!loadResult.ok && loadResult.error) {
 
 const newTaskButton = document.getElementById('btn-nueva-tarea');
 
-// Elementos del modal de revisión de solo lectura
+// Elementos del modal de revisión
 const reviewDialog = document.getElementById('modal-revision-tarea');
+const reviewFeedbackElement = document.getElementById('modal-review-feedback');
 const cancelReviewButton = document.getElementById('btn-cancelar-revision');
 const deleteReviewButton = document.getElementById('btn-eliminar-revision');
 const editReviewButton = document.getElementById('btn-modificar-revision');
@@ -54,9 +55,32 @@ let deleteTriggerElement = null;
 let taskFormView;
 let boardView;
 
+if (reviewFields.estado) {
+    for (const estado of BOARD_COLUMNS.keys()) {
+        reviewFields.estado.add(new Option(STATUS_LABELS.get(estado), estado));
+    }
+}
+
+function showReviewFeedback(message, type = 'success') {
+    if (!reviewFeedbackElement) return;
+    reviewFeedbackElement.textContent = message;
+    reviewFeedbackElement.classList.remove('is-success', 'is-error');
+    reviewFeedbackElement.classList.add(type === 'error' ? 'is-error' : 'is-success');
+    reviewFeedbackElement.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    reviewFeedbackElement.hidden = false;
+}
+
+function clearReviewFeedback() {
+    if (!reviewFeedbackElement) return;
+    reviewFeedbackElement.textContent = '';
+    reviewFeedbackElement.classList.remove('is-success', 'is-error');
+    reviewFeedbackElement.hidden = true;
+}
+
 function openReviewDialog(task, triggerElement) {
     reviewingTask = task;
     reviewTriggerElement = triggerElement;
+    clearReviewFeedback();
 
     if (reviewFields.nombre) reviewFields.nombre.textContent = task.nombre ?? '';
     if (reviewFields.descripcion) reviewFields.descripcion.textContent = task.descripcion ?? '';
@@ -66,7 +90,7 @@ function openReviewDialog(task, triggerElement) {
     }
     if (reviewFields.fecha) reviewFields.fecha.textContent = task.fechaDeEntrega ?? '';
     if (reviewFields.estado) {
-        reviewFields.estado.textContent = STATUS_LABELS.get(task.estado) ?? task.estado ?? '';
+        reviewFields.estado.value = task.estado ?? '';
     }
     if (reviewFields.prioridad) {
         reviewFields.prioridad.textContent = PRIORITY_LABELS.get(task.prioridad) ?? task.prioridad ?? '';
@@ -86,6 +110,7 @@ function closeReviewDialog(restoreFocus = true) {
         reviewDialog.close();
     }
     reviewingTask = null;
+    clearReviewFeedback();
     if (restoreFocus && reviewTriggerElement?.isConnected) {
         reviewTriggerElement.focus();
     }
@@ -130,6 +155,22 @@ cancelReviewButton?.addEventListener('click', () => {
 reviewDialog?.addEventListener('cancel', event => {
     event.preventDefault();
     closeReviewDialog(true);
+});
+
+reviewFields.estado?.addEventListener('change', () => {
+    if (!reviewingTask) return;
+
+    const result = taskService.updateTask(reviewingTask.id, reviewFields.estado.value);
+    if (result.ok) {
+        reviewingTask = result.task;
+        const movedCard = boardView.render(reviewingTask.id);
+        reviewTriggerElement = movedCard?.querySelector('.task-card-trigger') ?? reviewTriggerElement;
+        showReviewFeedback('Estado actualizado correctamente.', 'success');
+    } else {
+        reviewFields.estado.value = reviewingTask.estado;
+        showReviewFeedback(result.error || 'No se pudo actualizar el estado.', 'error');
+        reviewFields.estado.focus();
+    }
 });
 
 editReviewButton?.addEventListener('click', () => {

@@ -69,17 +69,13 @@
 
 .hero-media {
     width: 100%;
-    min-height: 290px;
-    border-radius: 14px;
-    background: linear-gradient(160deg, var(--bg-superficie-suave) 0%, var(--salvia) 100%);
-    border: 1px dashed var(--verde-oliva-suave);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 28px;
-    gap: 10px;
+    max-width: 440px;
+    aspect-ratio: 3 / 2;
+    margin: 0 auto;
+    border-radius: 50%;
+    background-color: var(--bg-superficie-suave);
+    border: 4px solid var(--bg-superficie);
+    box-shadow: var(--sombra-suave);
     overflow: hidden;
 }
 
@@ -87,21 +83,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 12px;
+    object-position: center 55%;
     display: block;
-}
-
-.hero-media-note {
-    font-family: var(--fuente-bienvenida);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--verde-bosque);
-}
-
-.hero-media-sub {
-    font-size: 0.875rem;
-    color: var(--verde-musgo);
-    max-width: 30ch;
 }
 
 /* Sección explicativa breve */
@@ -169,7 +152,7 @@
     }
 
     .hero-media {
-        min-height: 210px;
+        max-width: 360px;
     }
 
     .hero-cta {
