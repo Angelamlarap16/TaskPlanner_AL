@@ -7,107 +7,64 @@
     <title>Pet Task Planner</title>
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/planner.css">
+    <link rel="stylesheet" href="css/welcome.css">
 </head>
 
 <body>
-    <nav>
-        <h1>My Pet Task Planner 🐾</h1>
-    </nav>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Navegación principal">
+            <a class="brand-link" href="index.html">Pet Task Planner</a>
+            <ul class="nav-links">
+                <li><a class="nav-link" href="index.html" aria-current="page">Inicio</a></li>
+                <li><a class="nav-link" href="planner.html">Mi planificación</a></li>
+            </ul>
+        </nav>
+    </header>
 
-    <main>
-        <section class="seccion-intro">
-            <h2>¡Bienvenido a la web Pet Task Planner!</h2>
-            <p>Mantener al día las necesidades de tu mascota (vacunas, paseos, comida) ahora es muy fácil.</p>
-            <ol>
-                <li><strong>Planifica:</strong> Llena el formulario con la actividad requerida.</li>
-                <li><strong>Categoriza:</strong> Asigna si es un tema médico, de higiene, etc.</li>
-                <li><strong>Gestiona:</strong> Revisa y completa las tarjetas en tu tablero visual.</li>
+    <main class="page-main">
+        <section class="welcome-hero" aria-labelledby="hero-titulo">
+            <div class="hero-copy">
+                <span class="hero-eyebrow">Cuidado diario compartido</span>
+                <h1 id="hero-titulo" class="hero-title">Sus cuidados en orden. Más tiempo para disfrutar juntos.</h1>
+                <p class="hero-text">Organiza sus paseos, compras y cuidados en un solo lugar. Revisa qué está pendiente y comparte las responsabilidades con quienes también le cuidan.</p>
+                <a class="hero-cta" href="planner.html">Organizar sus cuidados</a>
+            </div>
+
+            <!-- Recurso pendiente: añadir fotografía local de animales en assets/images/ y su atribución en el footer. -->
+            <aside class="hero-media" aria-label="Espacio para fotografía de animales">
+                <p class="hero-media-note">Fotografía de animales pendiente</p>
+                <p class="hero-media-sub">Espacio reservado para incorporar una imagen local desde <code>assets/images/</code>.</p>
+            </aside>
+        </section>
+
+        <section class="welcome-steps" aria-labelledby="pasos-titulo">
+            <h2 id="pasos-titulo" class="steps-heading">Cómo funciona en el día a día</h2>
+            <ol class="steps-grid">
+                <li class="step-card">
+                    <span class="step-number" aria-hidden="true">1</span>
+                    <h3>Anota cada cuidado</h3>
+                    <p>Registra paseos, citas veterinarias, compras o medicinas con su fecha y prioridad.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-number" aria-hidden="true">2</span>
+                    <h3>Asigna responsables</h3>
+                    <p>Indica quién se encarga de cada tarea para coordinar fácilmente con familia o cuidadores.</p>
+                </li>
+                <li class="step-card">
+                    <span class="step-number" aria-hidden="true">3</span>
+                    <h3>Completa el seguimiento</h3>
+                    <p>Actualiza el estado desde planificación hasta terminado y mantén al día sus rutinas.</p>
+                </li>
             </ol>
-        </section>
-
-        
-        <section class="seccion-formulario">
-            <h2>Crear Nueva Tarea</h2>
-            <!-- JavaScript muestra los mensajes de validación de todos los campos. -->
-            <form id="formulario-tarea" novalidate>
-                <div>
-                    <label for="nombre">Nombre de la tarea:</label>
-                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Comprar alimento o galletas..."
-                        required>
-                </div>
-                <div>
-                    <label for="descripcion">Descripción:</label>
-                    <textarea id="descripcion" name="descripcion" rows="3"
-                        placeholder="Detalles de la cita o producto..." required></textarea>
-                </div>
-                <div>
-                    <label for="asignado">Asignado a:</label>
-                    <input type="text" id="asignado" name="asignado" placeholder="Ej. Juan Pérez" required>
-                </div>
-
-                
-                <div>
-                    <label for="categoria">Categoría:</label>
-                    <select id="categoria" name="categoria">
-                        <!-- Cada categoría tiene un valor distinto para mostrar su etiqueta en la tarjeta. -->
-                        <option value="Medico">🩺 Control Médico</option>
-                        <option value="Medicinas">💊 Medicinas</option>
-                        <option value="Alimentacion">🥩 Alimentación</option>
-                        <option value="Paseo">🦮 Paseos / Rutina</option>
-                        <option value="Higiene">🛁 Higiene</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="fecha">Fecha límite:</label>
-                    <input type="date" id="fecha" name="fecha" required>
-                </div>
-                <div>
-                    <label for="estado">Estado:</label>
-                    <select id="estado" name="estado" required>
-                        <option value="">Selecciona un estado</option>
-                        <option value="POR HACER">En planificación</option>
-                        <option value="EN PROCESO">En proceso</option>
-                        <!-- Revisión se puede elegir al crear o actualizar una tarea. -->
-                        <option value="REVISIÓN">En revisión</option>
-                        <option value="HECHO">Terminado</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="prioridad">Prioridad:</label>
-                    <select id="prioridad" name="prioridad">
-                        <option value="baja">Baja</option>
-                        <option value="media">Media</option>
-                        <option value="alta">Alta</option>
-                    </select>
-                </div>
-                <button type="submit">Guardar Tarea</button>
-            </form>
-        </section>
-
-        <hr>
-
-        <!-- El resumen informa cuántas tareas hay en el tablero. -->
-        <p id="resumen-tareas" role="status"></p>
-        <section class="tablero-trello">
-            <article class="columna" id="col-planificacion">
-                <h2>En Planificación</h2>
-            </article>
-            <article class="columna" id="col-proceso">
-                <h2>En Proceso</h2>
-            </article>
-            <!-- Las tareas en revisión tienen su propia columna. -->
-            <article class="columna" id="col-revision">
-                <h2>En Revisión</h2>
-            </article>
-            <article class="columna" id="col-terminado">
-                <h2>Terminado</h2>
-            </article>
         </section>
     </main>
 
-    <script type="module" src="js/plannerMain.js"></script>
+    <footer class="site-footer">
+        <div class="footer-content">
+            <span class="footer-brand">Pet Task Planner</span>
+            <span>Proyecto individual de organización para el cuidado diario de mascotas.</span>
+        </div>
+    </footer>
 </body>
 
 </html>

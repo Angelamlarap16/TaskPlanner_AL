@@ -1,16 +1,36 @@
+.planner-intro {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.planner-intro h1 {
+    font-family: var(--fuente-bienvenida);
+    font-size: 1.75rem;
+    color: var(--verde-bosque);
+}
+
+.planner-intro p {
+    color: var(--texto-secundario);
+    font-size: 0.95rem;
+}
+
 .seccion-formulario {
-    background-color: var(--bg-tarjeta);
+    background-color: var(--bg-superficie);
     padding: 25px;
     border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(62, 39, 35, 0.05); /* Sombra basada en marrón oscuro */
+    border: 1px solid var(--salvia-claro);
+    box-shadow: var(--sombra-tarjeta);
     margin: 0 auto;
     width: 100%;
-    max-width: 700px;
+    max-width: 720px;
 }
 
 .seccion-formulario h2 {
     text-align: center;
     margin-bottom: 20px;
+    color: var(--verde-bosque);
 }
 
 /* Formulario responsivo (Grid) */
@@ -34,49 +54,53 @@ label {
     font-weight: 600;
     margin-bottom: 5px;
     font-size: 13px;
-    color: var(--texto-marron);
-    opacity: 0.85;
+    color: var(--texto-principal);
 }
 
 input, textarea, select {
-    font-family: var(--fuente-cuerpo);
-    color: var(--texto-marron);
+    font-family: var(--fuente-interfaz);
+    color: var(--texto-principal);
     padding: 10px;
-    border: 1px solid var(--borde-claro);
+    border: 1px solid var(--borde-suave);
     border-radius: 6px;
     font-size: 14px;
-    background-color: var(--bg-tarjeta);
-    transition: border-color 0.3s, box-shadow 0.3s;
+    background-color: var(--bg-superficie);
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 input:focus, textarea:focus, select:focus {
-    border-color: var(--verde-salvia);
-    box-shadow: 0 0 0 2px rgba(135, 169, 107, 0.2);
-    outline: none;
+    border-color: var(--verde-musgo);
+    box-shadow: 0 0 0 2px rgba(88, 117, 79, 0.2);
 }
 
 button[type="submit"] {
-    font-family: var(--fuente-cuerpo);
+    font-family: var(--fuente-interfaz);
     padding: 14px;
-    background-color: var(--verde-salvia);
-    color: white;
+    background-color: var(--accion-primaria);
+    color: #FFFFFF;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radio-elemento);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.3s;
+    transition: background-color 0.2s;
 }
 
 button[type="submit"]:hover {
-    background-color: var(--verde-hover);
+    background-color: var(--accion-primaria-hover);
 }
 
 hr {
     border: 0;
     height: 1px;
-    background: var(--borde-claro);
-    margin: 10px 0;
+    background: var(--salvia-claro);
+    margin: 4px 0;
+}
+
+#resumen-tareas {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--verde-musgo);
 }
 
 .tablero-trello {
@@ -92,7 +116,7 @@ hr {
     align-self: flex-start;
     padding: 3px 8px;
     border-radius: 12px;
-    color: white;
+    color: #FFFFFF;
     font-size: 10px;
     font-weight: bold;
     text-transform: uppercase;
@@ -114,11 +138,12 @@ hr {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-    background-color: var(--bg-tarjeta);
+    background-color: var(--bg-superficie);
+    border: 1px solid var(--salvia-claro);
     border-radius: 12px;
     padding: 20px;
     min-height: 400px;
-    box-shadow: 0 4px 12px rgba(62, 39, 35, 0.04);
+    box-shadow: var(--sombra-tarjeta);
     display: flex;
     flex-direction: column;
     gap: 15px;
@@ -128,21 +153,22 @@ hr {
     font-size: 16px;
     text-align: center;
     padding-bottom: 10px;
-    border-bottom: 2px solid var(--bg-arena);
+    border-bottom: 2px solid var(--salvia-claro);
     margin-bottom: 5px;
 }
 
-#col-planificacion h2 { color: var(--texto-marron); opacity: 0.7; }
-#col-proceso h2 { color: var(--terracota); }
-#col-terminado h2 { color: var(--verde-salvia); }
+#col-planificacion h2 { color: var(--verde-bosque); }
+#col-proceso h2 { color: var(--acento-terracota); }
+#col-revision h2 { color: var(--verde-oliva-suave); }
+#col-terminado h2 { color: var(--verde-musgo); }
 
 /* Estos estilos se aplican a las tarjetas, dentro de cada columna. */
 .columna > article {
-    background-color: var(--bg-tarjeta);
-    border: 1px solid var(--borde-claro);
+    background-color: var(--bg-pagina);
+    border: 1px solid var(--salvia-claro);
     border-radius: 8px;
     padding: 15px;
-    box-shadow: 0 2px 5px rgba(62, 39, 35, 0.02);
+    box-shadow: var(--sombra-tarjeta);
     transition: transform 0.2s, box-shadow 0.2s;
     display: flex;
     flex-direction: column;
@@ -150,38 +176,65 @@ hr {
 }
 
 .columna > article:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 12px rgba(62, 39, 35, 0.08);
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-suave);
 }
 
 .columna > article h3 {
     font-size: 15px;
-    color: var(--texto-marron);
+    color: var(--texto-principal);
 }
 
 .columna > article p {
     font-size: 13px;
-    color: var(--texto-marron);
-    opacity: 0.9;
+    color: var(--texto-principal);
     line-height: 1.4;
 }
 
+.btn-guardar-responsable,
+.btn-completar {
+    font-family: var(--fuente-interfaz);
+    border: 1px solid var(--verde-hoja-suave);
+    background-color: var(--bg-superficie);
+    color: var(--verde-bosque);
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-guardar-responsable:hover {
+    background-color: var(--salvia-claro);
+}
+
+.btn-completar {
+    background-color: var(--accion-primaria);
+    border-color: var(--accion-primaria);
+    color: #FFFFFF;
+}
+
+.btn-completar:hover {
+    background-color: var(--accion-primaria-hover);
+}
+
 .btn-eliminar {
-    font-family: var(--fuente-cuerpo);
-    background-color: var(--terracota);
-    color: white;
+    font-family: var(--fuente-interfaz);
+    background-color: var(--acento-terracota);
+    color: #FFFFFF;
     border: none;
     padding: 8px;
     border-radius: 6px;
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
-    margin-top: 8px;
-    transition: background-color 0.3s;
+    margin-top: 4px;
+    transition: background-color 0.2s;
 }
 
 .btn-eliminar:hover {
-    background-color: var(--terracota-hover);
+    background-color: var(--acento-terracota-hover);
 }
 
 /* Responsividad para móviles */
@@ -189,10 +242,12 @@ hr {
     .tablero-trello {
         flex-direction: column;
     }
+
     /* Las cuatro columnas ocupan el ancho disponible en pantallas pequeñas. */
     .columna {
         width: 100%;
     }
+
     #formulario-tarea {
         grid-template-columns: 1fr;
     }
