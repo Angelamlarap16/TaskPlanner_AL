@@ -1,5 +1,17 @@
+/* Cabecera de la vista de planificación */
 .planner-intro {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: var(--radio-contenedor);
+    background: linear-gradient(135deg, var(--bg-superficie) 0%, var(--salvia-claro) 100%);
+    border: 1px solid var(--salvia);
+    box-shadow: var(--sombra-tarjeta);
+}
+
+.planner-intro-copy {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -7,28 +19,63 @@
 
 .planner-intro h1 {
     font-family: var(--fuente-bienvenida);
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     color: var(--verde-bosque);
 }
 
 .planner-intro p {
-    color: var(--texto-secundario);
+    color: var(--verde-bosque);
+    font-size: 0.98rem;
+    max-width: 58ch;
+}
+
+.btn-nueva-tarea {
+    font-family: var(--fuente-interfaz);
+    flex-shrink: 0;
+    padding: 12px 22px;
+    border: none;
+    border-radius: var(--radio-elemento);
+    background-color: var(--acento-terracota);
+    color: #FFFFFF;
     font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-nueva-tarea:hover {
+    background-color: var(--acento-terracota-hover);
+    transform: translateY(-1px);
+}
+
+/* Ventana modal nativa para crear y modificar tareas */
+.task-modal {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--salvia);
+    border-radius: var(--radio-contenedor);
+    background-color: var(--bg-superficie);
+    color: var(--texto-principal);
+    box-shadow: var(--sombra-suave);
+    width: min(92vw, 720px);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.task-modal::backdrop {
+    background-color: rgba(48, 75, 50, 0.45);
+    backdrop-filter: blur(2px);
 }
 
 .seccion-formulario {
     background-color: var(--bg-superficie);
-    padding: 25px;
-    border-radius: 12px;
-    border: 1px solid var(--salvia-claro);
-    box-shadow: var(--sombra-tarjeta);
-    margin: 0 auto;
+    padding: 28px;
     width: 100%;
-    max-width: 720px;
 }
 
 .seccion-formulario h2 {
-    text-align: center;
+    font-family: var(--fuente-bienvenida);
+    font-size: 1.45rem;
     margin-bottom: 20px;
     color: var(--verde-bosque);
 }
@@ -40,14 +87,21 @@
     gap: 15px;
 }
 
-#formulario-tarea div:nth-child(2),
-#formulario-tarea button {
+#formulario-tarea > div:nth-child(2),
+#formulario-tarea > .modal-actions {
     grid-column: 1 / -1;
 }
 
-#formulario-tarea div {
+#formulario-tarea > div {
     display: flex;
     flex-direction: column;
+}
+
+#formulario-tarea > .modal-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 6px;
 }
 
 label {
@@ -73,28 +127,38 @@ input:focus, textarea:focus, select:focus {
     box-shadow: 0 0 0 2px rgba(88, 117, 79, 0.2);
 }
 
-button[type="submit"] {
+.btn-cancelar {
     font-family: var(--fuente-interfaz);
-    padding: 14px;
-    background-color: var(--accion-primaria);
-    color: #FFFFFF;
-    border: none;
+    padding: 12px 20px;
+    background-color: var(--bg-superficie);
+    color: var(--verde-bosque);
+    border: 1px solid var(--salvia);
     border-radius: var(--radio-elemento);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s;
 }
 
-button[type="submit"]:hover {
-    background-color: var(--accion-primaria-hover);
+.btn-cancelar:hover {
+    background-color: var(--salvia-claro);
 }
 
-hr {
-    border: 0;
-    height: 1px;
-    background: var(--salvia-claro);
-    margin: 4px 0;
+.btn-asignar {
+    font-family: var(--fuente-interfaz);
+    padding: 12px 24px;
+    background-color: var(--accion-primaria);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radio-elemento);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-asignar:hover {
+    background-color: var(--accion-primaria-hover);
 }
 
 #resumen-tareas {
@@ -192,6 +256,7 @@ hr {
 }
 
 .btn-guardar-responsable,
+.btn-modificar,
 .btn-completar {
     font-family: var(--fuente-interfaz);
     border: 1px solid var(--verde-hoja-suave);
@@ -205,7 +270,8 @@ hr {
     transition: background-color 0.2s, color 0.2s;
 }
 
-.btn-guardar-responsable:hover {
+.btn-guardar-responsable:hover,
+.btn-modificar:hover {
     background-color: var(--salvia-claro);
 }
 
@@ -239,6 +305,20 @@ hr {
 
 /* Responsividad para móviles */
 @media (max-width: 768px) {
+    .planner-intro {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .btn-nueva-tarea {
+        width: 100%;
+    }
+
+    .seccion-formulario {
+        padding: 20px;
+    }
+
     .tablero-trello {
         flex-direction: column;
     }
@@ -250,5 +330,14 @@ hr {
 
     #formulario-tarea {
         grid-template-columns: 1fr;
+    }
+
+    #formulario-tarea > .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-cancelar,
+    .btn-asignar {
+        width: 100%;
     }
 }

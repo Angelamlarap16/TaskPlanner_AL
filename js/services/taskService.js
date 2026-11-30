@@ -73,4 +73,25 @@ export class TaskService {
         this.save();
         return true;
     }
+
+    /**
+     * Actualiza los campos editables de una tarea existente sin duplicarla ni cambiar su ID.
+     * @param {number} taskId
+     * @param {{ nombre: string, descripcion: string, asignadoA: string, fechaDeEntrega: string, estado: string, prioridad: string, categoria: string }} updatedTask
+     * @returns {boolean}
+     */
+    editTask(taskId, updatedTask) {
+        const task = this.getTaskById(taskId);
+        if (!task || !BOARD_COLUMNS.has(updatedTask?.estado)) return false;
+
+        task.nombre = updatedTask.nombre;
+        task.descripcion = updatedTask.descripcion;
+        task.asignadoA = updatedTask.asignadoA;
+        task.fechaDeEntrega = updatedTask.fechaDeEntrega;
+        task.estado = updatedTask.estado;
+        task.prioridad = updatedTask.prioridad;
+        task.categoria = updatedTask.categoria;
+        this.save();
+        return true;
+    }
 }

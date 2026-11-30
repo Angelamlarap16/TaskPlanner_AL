@@ -56,6 +56,11 @@ export function createTaskCard(task, { onStatusChange } = {}) {
     guardarResponsable.className = 'btn-guardar-responsable';
     guardarResponsable.textContent = 'Guardar responsable';
 
+    const modificar = document.createElement('button');
+    modificar.type = 'button';
+    modificar.className = 'btn-modificar';
+    modificar.textContent = 'Modificar tarea';
+
     const eliminar = document.createElement('button');
     eliminar.type = 'button';
     eliminar.className = 'btn-eliminar';
@@ -69,7 +74,8 @@ export function createTaskCard(task, { onStatusChange } = {}) {
         createDetailElement('Fecha límite:', task.fechaDeEntrega),
         campoEstado,
         campoResponsable,
-        guardarResponsable
+        guardarResponsable,
+        modificar
     );
 
     if (task.estado !== 'HECHO') {

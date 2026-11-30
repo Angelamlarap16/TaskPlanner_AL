@@ -23,12 +23,35 @@
 
     <main class="page-main">
         <header class="planner-intro">
-            <h1>Mi planificación</h1>
-            <p>Crea, asigna y haz seguimiento a cada cuidado de tu mascota.</p>
+            <div class="planner-intro-copy">
+                <h1>Mi planificación</h1>
+                <p>Organiza paseos, citas y compras en cuatro estados claros para mantener sus cuidados al día.</p>
+            </div>
+            <button type="button" id="btn-nueva-tarea" class="btn-nueva-tarea">Nueva tarea</button>
         </header>
 
+        <!-- El resumen informa cuántas tareas hay en el tablero. -->
+        <p id="resumen-tareas" role="status"></p>
+        <section class="tablero-trello" aria-label="Tablero de tareas">
+            <article class="columna" id="col-planificacion">
+                <h2>En Planificación</h2>
+            </article>
+            <article class="columna" id="col-proceso">
+                <h2>En Proceso</h2>
+            </article>
+            <!-- Las tareas en revisión tienen su propia columna. -->
+            <article class="columna" id="col-revision">
+                <h2>En Revisión</h2>
+            </article>
+            <article class="columna" id="col-terminado">
+                <h2>Terminado</h2>
+            </article>
+        </section>
+    </main>
+
+    <dialog id="modal-tarea" class="task-modal" aria-labelledby="modal-tarea-titulo">
         <section class="seccion-formulario">
-            <h2>Crear Nueva Tarea</h2>
+            <h2 id="modal-tarea-titulo">Nueva tarea</h2>
             <!-- JavaScript muestra los mensajes de validación de todos los campos. -->
             <form id="formulario-tarea" novalidate>
                 <div>
@@ -81,30 +104,13 @@
                         <option value="alta">Alta</option>
                     </select>
                 </div>
-                <button type="submit">Guardar Tarea</button>
+                <div class="modal-actions">
+                    <button type="button" id="btn-cancelar-tarea" class="btn-cancelar">Cancelar</button>
+                    <button type="submit" id="btn-guardar-tarea" class="btn-asignar">Asignar tarea</button>
+                </div>
             </form>
         </section>
-
-        <hr>
-
-        <!-- El resumen informa cuántas tareas hay en el tablero. -->
-        <p id="resumen-tareas" role="status"></p>
-        <section class="tablero-trello">
-            <article class="columna" id="col-planificacion">
-                <h2>En Planificación</h2>
-            </article>
-            <article class="columna" id="col-proceso">
-                <h2>En Proceso</h2>
-            </article>
-            <!-- Las tareas en revisión tienen su propia columna. -->
-            <article class="columna" id="col-revision">
-                <h2>En Revisión</h2>
-            </article>
-            <article class="columna" id="col-terminado">
-                <h2>Terminado</h2>
-            </article>
-        </section>
-    </main>
+    </dialog>
 
     <footer class="site-footer">
         <div class="footer-content">

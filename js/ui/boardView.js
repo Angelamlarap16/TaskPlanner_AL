@@ -11,6 +11,7 @@ export class BoardView {
      *   boardElement: HTMLElement | null,
      *   summaryElement: HTMLElement | null,
      *   getColumnElement?: (id: string) => HTMLElement | null,
+     *   onEditTask?: (task: object, triggerElement: HTMLElement) => void,
      *   notify?: (message: string) => void
      * }} options
      */
@@ -19,12 +20,14 @@ export class BoardView {
         boardElement,
         summaryElement,
         getColumnElement = id => document.getElementById(id),
+        onEditTask,
         notify = message => alert(message)
     }) {
         this.taskService = taskService;
         this.boardElement = boardElement;
         this.summaryElement = summaryElement;
         this.getColumnElement = getColumnElement;
+        this.onEditTask = onEditTask;
         this.notify = notify;
 
         this.bindEvents();
@@ -51,6 +54,11 @@ export class BoardView {
                     this.notify(VALIDATION_MESSAGES.asignadoA);
                 }
                 responsable.focus();
+            } else if (boton.classList.contains('btn-modificar')) {
+                const task = this.taskService.getTaskById(taskId);
+                if (task) {
+                    this.onEditTask?.(task, boton);
+                }
             } else if (boton.classList.contains('btn-eliminar')) {
                 this.taskService.deleteTask(taskId);
                 this.render();
