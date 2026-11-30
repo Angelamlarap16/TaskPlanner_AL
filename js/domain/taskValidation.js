@@ -10,29 +10,37 @@ export function validarResponsable(asignadoA) {
 }
 
 /**
- * Valida los campos de entrada de una tarea sin acoplarse al DOM ni a alert().
+ * Valida todos los campos de entrada de una tarea sin acoplarse al DOM ni a alert().
+ * Conserva las reglas de longitud y obligatoriedad existentes.
  * @param {{ nombre?: unknown, descripcion?: unknown, asignadoA?: unknown, fechaDeEntrega?: unknown, estado?: unknown }} task
- * @returns {{ valid: boolean, message?: string }}
+ * @returns {{ valid: boolean, errors: Record<string, string>, firstInvalidField?: string, message?: string }}
  */
 export function validateTaskInput(task) {
+    const errors = {};
     const nombre = typeof task?.nombre === 'string' ? task.nombre : '';
     const descripcion = typeof task?.descripcion === 'string' ? task.descripcion : '';
 
     if (nombre.trim().length <= 8) {
-        return { valid: false, message: VALIDATION_MESSAGES.nombre };
+        errors.nombre = VALIDATION_MESSAGES.nombre;
     }
     if (descripcion.trim().length <= 15) {
-        return { valid: false, message: VALIDATION_MESSAGES.descripcion };
+        errors.descripcion = VALIDATION_MESSAGES.descripcion;
     }
     if (!validarResponsable(task?.asignadoA)) {
-        return { valid: false, message: VALIDATION_MESSAGES.asignadoA };
+        errors.asignado = VALIDATION_MESSAGES.asignadoA;
     }
     if (!task?.fechaDeEntrega) {
-        return { valid: false, message: VALIDATION_MESSAGES.fechaDeEntrega };
+        errors.fecha = VALIDATION_MESSAGES.fechaDeEntrega;
     }
     if (!BOARD_COLUMNS.has(task?.estado)) {
-        return { valid: false, message: VALIDATION_MESSAGES.estado };
+        errors.estado = VALIDATION_MESSAGES.estado;
     }
 
-    return { valid: true };
+    const firstInvalidField = Object.keys(errors)[0];
+    return {
+        valid: !firstInvalidField,
+        errors,
+        firstInvalidField,
+        message: firstInvalidField ? errors[firstInvalidField] : undefined
+    };
 }

@@ -19,10 +19,14 @@ function createDetailElement(etiqueta, valor) {
 /**
  * Construye el elemento DOM de una tarjeta de tarea.
  * @param {object} task
- * @param {{ onStatusChange?: (taskId: number, status: string) => void }} [options]
+ * @param {{
+ *   onStatusChange?: (taskId: number, status: string) => void,
+ *   draftAssignee?: string,
+ *   assigneeError?: string
+ * }} [options]
  * @returns {HTMLElement}
  */
-export function createTaskCard(task, { onStatusChange } = {}) {
+export function createTaskCard(task, { onStatusChange, draftAssignee, assigneeError } = {}) {
     const tarjeta = document.createElement('article');
     tarjeta.dataset.taskId = String(task.id);
 
@@ -48,8 +52,20 @@ export function createTaskCard(task, { onStatusChange } = {}) {
     const campoResponsable = document.createElement('label');
     const responsable = document.createElement('input');
     responsable.type = 'text';
-    responsable.value = task.asignadoA;
-    campoResponsable.append('Cuidador: ', responsable);
+    responsable.value = draftAssignee ?? task.asignadoA;
+    const errorId = `error-cuidador-${task.id}`;
+    responsable.setAttribute('aria-describedby', errorId);
+    if (assigneeError) {
+        responsable.setAttribute('aria-invalid', 'true');
+    }
+
+    const errorResponsable = document.createElement('p');
+    errorResponsable.id = errorId;
+    errorResponsable.className = 'card-field-error';
+    errorResponsable.setAttribute('aria-live', 'polite');
+    errorResponsable.textContent = assigneeError ?? '';
+
+    campoResponsable.append('Responsable: ', responsable, errorResponsable);
 
     const guardarResponsable = document.createElement('button');
     guardarResponsable.type = 'button';

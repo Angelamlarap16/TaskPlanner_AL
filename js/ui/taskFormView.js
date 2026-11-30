@@ -1,38 +1,45 @@
 import { validateTaskInput } from '../domain/taskValidation.js';
 
+const VALIDATED_FIELDS = ['nombre', 'descripcion', 'asignado', 'fecha', 'estado'];
+
 /**
- * Vista modal del formulario para crear y modificar tareas.
+ * Vista modal del formulario para crear y modificar tareas con errores inline,
+ * conservación de datos y protección frente a envíos repetidos.
  */
 export class TaskFormView {
     /**
      * @param {{
      *   modalElement?: HTMLDialogElement | null,
      *   titleElement?: HTMLElement | null,
+     *   feedbackElement?: HTMLElement | null,
      *   formElement: HTMLFormElement | null,
      *   cancelButtonElement?: HTMLButtonElement | null,
+     *   submitButtonElement?: HTMLButtonElement | null,
      *   taskService: object,
-     *   onTaskCreated?: (taskId: number) => void,
-     *   notify?: (message: string) => void
+     *   onTaskSaved?: (info: { taskId: number, mode: 'create' | 'edit' }) => void
      * }} options
      */
     constructor({
         modalElement = null,
         titleElement = null,
+        feedbackElement = null,
         formElement,
         cancelButtonElement = null,
+        submitButtonElement = null,
         taskService,
-        onTaskCreated,
-        notify = message => alert(message)
+        onTaskSaved
     }) {
         this.modalElement = modalElement;
         this.titleElement = titleElement;
+        this.feedbackElement = feedbackElement;
         this.formElement = formElement;
         this.cancelButtonElement = cancelButtonElement;
+        this.submitButtonElement = submitButtonElement;
         this.taskService = taskService;
-        this.onTaskCreated = onTaskCreated;
-        this.notify = notify;
+        this.onTaskSaved = onTaskSaved;
         this.editingTaskId = null;
         this.lastTriggerElement = null;
+        this.isSubmitting = false;
 
         this.bindEvents();
     }
@@ -53,40 +60,114 @@ export class TaskFormView {
 
         if (!this.formElement) return;
 
+        // Limpia el error del campo cuando el usuario corrige su entrada.
+        this.formElement.addEventListener('input', event => {
+            const fieldName = event.target?.name;
+            if (fieldName) this.clearFieldError(fieldName);
+        });
+        this.formElement.addEventListener('change', event => {
+            const fieldName = event.target?.name;
+            if (fieldName) this.clearFieldError(fieldName);
+        });
+
         this.formElement.addEventListener('submit', event => {
             event.preventDefault();
+            if (this.isSubmitting) return;
 
-            const datos = new FormData(this.formElement);
-            const tarea = {
-                nombre: String(datos.get('nombre') ?? '').trim(),
-                descripcion: String(datos.get('descripcion') ?? '').trim(),
-                asignadoA: String(datos.get('asignado') ?? '').trim(),
-                fechaDeEntrega: datos.get('fecha'),
-                estado: datos.get('estado'),
-                prioridad: datos.get('prioridad'),
-                categoria: datos.get('categoria')
-            };
-
-            const validation = validateTaskInput(tarea);
-            if (!validation.valid) {
-                // Mantiene el modal abierto conservando los valores ingresados.
-                this.notify(validation.message);
-                return;
+            this.isSubmitting = true;
+            if (this.submitButtonElement) {
+                this.submitButtonElement.disabled = true;
             }
 
-            let savedTaskId;
-            if (this.editingTaskId !== null) {
-                savedTaskId = this.editingTaskId;
-                this.taskService.editTask(savedTaskId, tarea);
-            } else {
-                const createdTask = this.taskService.addTask(tarea);
-                savedTaskId = createdTask.id;
-            }
+            try {
+                this.clearModalFeedback();
+                const datos = new FormData(this.formElement);
+                const tarea = {
+                    nombre: String(datos.get('nombre') ?? '').trim(),
+                    descripcion: String(datos.get('descripcion') ?? '').trim(),
+                    asignadoA: String(datos.get('asignado') ?? '').trim(),
+                    fechaDeEntrega: datos.get('fecha'),
+                    estado: datos.get('estado'),
+                    prioridad: datos.get('prioridad'),
+                    categoria: datos.get('categoria')
+                };
 
-            this.onTaskCreated?.(savedTaskId);
-            this.formElement.reset();
-            this.close(false);
+                const validation = validateTaskInput(tarea);
+                if (!validation.valid) {
+                    this.renderFieldErrors(validation.errors);
+                    if (validation.firstInvalidField) {
+                        this.formElement.elements[validation.firstInvalidField]?.focus();
+                    }
+                    return;
+                }
+
+                this.clearAllFieldErrors();
+                const isEdit = this.editingTaskId !== null;
+                const result = isEdit
+                    ? this.taskService.editTask(this.editingTaskId, tarea)
+                    : this.taskService.addTask(tarea);
+
+                if (!result.ok) {
+                    // Conserva los valores ingresados y no anuncia éxito si falla la persistencia.
+                    this.showModalFeedback(result.error || 'No se pudo guardar la tarea.');
+                    return;
+                }
+
+                this.onTaskSaved?.({
+                    taskId: result.task.id,
+                    mode: isEdit ? 'edit' : 'create'
+                });
+                this.formElement.reset();
+                this.close(false);
+            } finally {
+                this.isSubmitting = false;
+                if (this.submitButtonElement) {
+                    this.submitButtonElement.disabled = false;
+                }
+            }
         });
+    }
+
+    renderFieldErrors(errors) {
+        for (const field of VALIDATED_FIELDS) {
+            const message = errors[field] ?? '';
+            const control = this.formElement?.elements[field];
+            const errorEl = document.getElementById(`error-${field}`);
+
+            if (errorEl) errorEl.textContent = message;
+            if (control) {
+                if (message) {
+                    control.setAttribute('aria-invalid', 'true');
+                } else {
+                    control.removeAttribute('aria-invalid');
+                }
+            }
+        }
+    }
+
+    clearFieldError(field) {
+        const control = this.formElement?.elements[field];
+        const errorEl = document.getElementById(`error-${field}`);
+        if (errorEl) errorEl.textContent = '';
+        if (control) control.removeAttribute('aria-invalid');
+    }
+
+    clearAllFieldErrors() {
+        for (const field of VALIDATED_FIELDS) {
+            this.clearFieldError(field);
+        }
+    }
+
+    showModalFeedback(message) {
+        if (!this.feedbackElement) return;
+        this.feedbackElement.textContent = message;
+        this.feedbackElement.hidden = false;
+    }
+
+    clearModalFeedback() {
+        if (!this.feedbackElement) return;
+        this.feedbackElement.textContent = '';
+        this.feedbackElement.hidden = true;
     }
 
     openForCreate(triggerElement = null) {
@@ -98,6 +179,8 @@ export class TaskFormView {
             this.titleElement.textContent = 'Nueva tarea';
         }
         this.formElement.reset();
+        this.clearAllFieldErrors();
+        this.clearModalFeedback();
         this.openModal();
     }
 
@@ -109,6 +192,9 @@ export class TaskFormView {
         if (this.titleElement) {
             this.titleElement.textContent = 'Modificar tarea';
         }
+
+        this.clearAllFieldErrors();
+        this.clearModalFeedback();
 
         const { elements } = this.formElement;
         elements.nombre.value = task.nombre ?? '';
@@ -134,6 +220,8 @@ export class TaskFormView {
             this.modalElement.close();
         }
         this.editingTaskId = null;
+        this.clearAllFieldErrors();
+        this.clearModalFeedback();
 
         if (restoreFocus && this.lastTriggerElement?.isConnected) {
             this.lastTriggerElement.focus();

@@ -3,7 +3,7 @@ import { validarResponsable } from '../domain/taskValidation.js';
 
 /**
  * Servicio de dominio para gestionar tareas en memoria y sincronizarlas
- * mediante un repositorio inyectado.
+ * mediante un repositorio inyectado, revirtiendo cambios si falla la persistencia.
  */
 export class TaskService {
     /**
@@ -16,20 +16,33 @@ export class TaskService {
         this.repository = repository;
         this.tasks = [];
         this.currentId = 1;
+        this.hasUnrecoverableData = false;
+        this.loadError = null;
     }
 
     load() {
-        const { tasks, currentId } = this.repository.load();
-        this.tasks = Array.isArray(tasks) ? tasks : [];
-        this.currentId = currentId;
+        const result = this.repository.load();
+        this.tasks = Array.isArray(result?.tasks) ? result.tasks : [];
+        this.currentId = result?.currentId ?? 1;
+        this.hasUnrecoverableData = Boolean(result?.hasUnrecoverableData);
+        this.loadError = result?.loadError ?? null;
+        return {
+            ok: !this.hasUnrecoverableData,
+            error: this.loadError
+        };
     }
 
     save() {
-        this.repository.save(this.tasks, this.currentId);
+        if (this.hasUnrecoverableData) {
+            return {
+                ok: false,
+                error: this.loadError || 'No se pueden guardar cambios porque hay datos previos en localStorage que no pudieron recuperarse.'
+            };
+        }
+        return this.repository.save(this.tasks, this.currentId);
     }
 
     getAllTasks() {
-        // La copia evita que la interfaz agregue o quite elementos del arreglo interno.
         return [...this.tasks];
     }
 
@@ -45,45 +58,80 @@ export class TaskService {
         if (!BOARD_COLUMNS.has(task?.estado)) {
             throw new RangeError(VALIDATION_MESSAGES.estadoInvalido);
         }
+        const prevCurrentId = this.currentId;
         const newTask = { ...task, id: this.currentId++ };
         this.tasks.push(newTask);
-        this.save();
-        return newTask;
+
+        const result = this.save();
+        if (!result.ok) {
+            this.tasks.pop();
+            this.currentId = prevCurrentId;
+            return { ok: false, error: result.error };
+        }
+        return { ok: true, task: newTask };
     }
 
     deleteTask(taskId) {
+        const prevTasks = [...this.tasks];
+        const exists = prevTasks.some(task => task.id === taskId);
+        if (!exists) {
+            return { ok: false, error: 'La tarea ya no existe.' };
+        }
+
         this.tasks = this.tasks.filter(task => task.id !== taskId);
-        this.save();
+        const result = this.save();
+        if (!result.ok) {
+            this.tasks = prevTasks;
+            return { ok: false, error: result.error };
+        }
+        return { ok: true };
     }
 
     updateTask(taskId, status) {
         const task = this.getTaskById(taskId);
-        if (!task || !BOARD_COLUMNS.has(status)) return false;
+        if (!task || !BOARD_COLUMNS.has(status)) {
+            return { ok: false, error: VALIDATION_MESSAGES.estadoInvalido };
+        }
 
+        const prevEstado = task.estado;
         task.estado = status;
-        this.save();
-        return true;
+        const result = this.save();
+        if (!result.ok) {
+            task.estado = prevEstado;
+            return { ok: false, error: result.error };
+        }
+        return { ok: true, task };
     }
 
     assignTask(taskId, assignee) {
         const task = this.getTaskById(taskId);
-        if (!task || !validarResponsable(assignee)) return false;
+        if (!task || !validarResponsable(assignee)) {
+            return { ok: false, error: VALIDATION_MESSAGES.asignadoA };
+        }
 
+        const prevAssignee = task.asignadoA;
         task.asignadoA = assignee.trim();
-        this.save();
-        return true;
+        const result = this.save();
+        if (!result.ok) {
+            task.asignadoA = prevAssignee;
+            return { ok: false, error: result.error };
+        }
+        return { ok: true, task };
     }
 
     /**
      * Actualiza los campos editables de una tarea existente sin duplicarla ni cambiar su ID.
      * @param {number} taskId
      * @param {{ nombre: string, descripcion: string, asignadoA: string, fechaDeEntrega: string, estado: string, prioridad: string, categoria: string }} updatedTask
-     * @returns {boolean}
+     * @returns {{ ok: boolean, task?: object, error?: string }}
      */
     editTask(taskId, updatedTask) {
         const task = this.getTaskById(taskId);
-        if (!task || !BOARD_COLUMNS.has(updatedTask?.estado)) return false;
+        if (!task || !BOARD_COLUMNS.has(updatedTask?.estado)) {
+            return { ok: false, error: VALIDATION_MESSAGES.estadoInvalido };
+        }
 
+        const snapshot = { ...task };
         task.nombre = updatedTask.nombre;
         task.descripcion = updatedTask.descripcion;
         task.asignadoA = updatedTask.asignadoA;
@@ -91,7 +139,12 @@ export class TaskService {
         task.estado = updatedTask.estado;
         task.prioridad = updatedTask.prioridad;
         task.categoria = updatedTask.categoria;
-        this.save();
-        return true;
+
+        const result = this.save();
+        if (!result.ok) {
+            Object.assign(task, snapshot);
+            return { ok: false, error: result.error };
+        }
+        return { ok: true, task };
     }
 }

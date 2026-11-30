@@ -30,6 +30,8 @@
             <button type="button" id="btn-nueva-tarea" class="btn-nueva-tarea">Nueva tarea</button>
         </header>
 
+        <div id="planner-feedback" class="planner-feedback" role="status" aria-live="polite" hidden></div>
+
         <!-- El resumen informa cuántas tareas hay en el tablero. -->
         <p id="resumen-tareas" role="status"></p>
         <section class="tablero-trello" aria-label="Tablero de tareas">
@@ -52,21 +54,26 @@
     <dialog id="modal-tarea" class="task-modal" aria-labelledby="modal-tarea-titulo">
         <section class="seccion-formulario">
             <h2 id="modal-tarea-titulo">Nueva tarea</h2>
-            <!-- JavaScript muestra los mensajes de validación de todos los campos. -->
+            <div id="modal-form-feedback" class="planner-feedback is-error" role="alert" hidden></div>
+            <!-- JavaScript muestra los mensajes de validación junto a cada campo. -->
             <form id="formulario-tarea" novalidate>
                 <div>
                     <label for="nombre">Nombre de la tarea:</label>
                     <input type="text" id="nombre" name="nombre" placeholder="Ej. Comprar alimento o galletas..."
-                        required>
+                        aria-describedby="error-nombre" required>
+                    <p class="field-error" id="error-nombre" aria-live="polite"></p>
                 </div>
                 <div>
                     <label for="descripcion">Descripción:</label>
                     <textarea id="descripcion" name="descripcion" rows="3"
-                        placeholder="Detalles de la cita o producto..." required></textarea>
+                        placeholder="Detalles de la cita o producto..." aria-describedby="error-descripcion" required></textarea>
+                    <p class="field-error" id="error-descripcion" aria-live="polite"></p>
                 </div>
                 <div>
-                    <label for="asignado">Asignado a:</label>
-                    <input type="text" id="asignado" name="asignado" placeholder="Ej. Juan Pérez" required>
+                    <label for="asignado">Responsable:</label>
+                    <input type="text" id="asignado" name="asignado" placeholder="Ej. Juan Pérez"
+                        aria-describedby="error-asignado" required>
+                    <p class="field-error" id="error-asignado" aria-live="polite"></p>
                 </div>
 
                 <div>
@@ -83,11 +90,12 @@
 
                 <div>
                     <label for="fecha">Fecha límite:</label>
-                    <input type="date" id="fecha" name="fecha" required>
+                    <input type="date" id="fecha" name="fecha" aria-describedby="error-fecha" required>
+                    <p class="field-error" id="error-fecha" aria-live="polite"></p>
                 </div>
                 <div>
                     <label for="estado">Estado:</label>
-                    <select id="estado" name="estado" required>
+                    <select id="estado" name="estado" aria-describedby="error-estado" required>
                         <option value="">Selecciona un estado</option>
                         <option value="POR HACER">En planificación</option>
                         <option value="EN PROCESO">En proceso</option>
@@ -95,6 +103,7 @@
                         <option value="REVISIÓN">En revisión</option>
                         <option value="HECHO">Terminado</option>
                     </select>
+                    <p class="field-error" id="error-estado" aria-live="polite"></p>
                 </div>
                 <div>
                     <label for="prioridad">Prioridad:</label>
@@ -109,6 +118,17 @@
                     <button type="submit" id="btn-guardar-tarea" class="btn-asignar">Asignar tarea</button>
                 </div>
             </form>
+        </section>
+    </dialog>
+
+    <dialog id="modal-confirmar-eliminacion" class="task-modal task-modal-confirm" aria-labelledby="modal-eliminar-titulo">
+        <section class="seccion-formulario">
+            <h2 id="modal-eliminar-titulo">Confirmar eliminación</h2>
+            <p id="modal-eliminar-mensaje" class="confirm-message">¿Seguro que deseas eliminar esta tarea?</p>
+            <div class="modal-actions confirm-actions">
+                <button type="button" id="btn-cancelar-eliminar" class="btn-cancelar">Cancelar</button>
+                <button type="button" id="btn-confirmar-eliminar" class="btn-eliminar-confirmar">Eliminar tarea</button>
+            </div>
         </section>
     </dialog>
 

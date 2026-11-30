@@ -161,6 +161,89 @@ input:focus, textarea:focus, select:focus {
     background-color: var(--accion-primaria-hover);
 }
 
+.btn-asignar:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Mensajes accesibles de estado, error y éxito */
+.planner-feedback {
+    padding: 12px 16px;
+    border-radius: var(--radio-elemento);
+    font-size: 0.92rem;
+    font-weight: 500;
+    border: 1px solid var(--salvia);
+    background-color: var(--bg-superficie);
+    color: var(--verde-bosque);
+}
+
+.planner-feedback.is-success {
+    background-color: var(--salvia-claro);
+    border-color: var(--verde-hoja-suave);
+    color: var(--verde-bosque);
+}
+
+.planner-feedback.is-error {
+    background-color: #FDF2EF;
+    border-color: var(--acento-terracota);
+    color: #7D2D18;
+    margin-bottom: 14px;
+}
+
+.field-error,
+.card-field-error {
+    color: var(--acento-terracota);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 4px;
+    min-height: 0;
+}
+
+.field-error:empty,
+.card-field-error:empty {
+    display: none;
+}
+
+[aria-invalid="true"] {
+    border-color: var(--acento-terracota);
+    box-shadow: 0 0 0 2px rgba(168, 68, 42, 0.16);
+}
+
+/* Modal de confirmación de eliminación */
+.task-modal-confirm {
+    width: min(92vw, 460px);
+}
+
+.confirm-message {
+    color: var(--texto-principal);
+    font-size: 0.98rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-eliminar-confirmar {
+    font-family: var(--fuente-interfaz);
+    padding: 12px 22px;
+    background-color: var(--acento-terracota);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radio-elemento);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-eliminar-confirmar:hover {
+    background-color: var(--acento-terracota-hover);
+}
+
 #resumen-tareas {
     font-weight: 600;
     font-size: 0.95rem;
@@ -332,12 +415,14 @@ input:focus, textarea:focus, select:focus {
         grid-template-columns: 1fr;
     }
 
-    #formulario-tarea > .modal-actions {
+    #formulario-tarea > .modal-actions,
+    .confirm-actions {
         flex-direction: column-reverse;
     }
 
     .btn-cancelar,
-    .btn-asignar {
+    .btn-asignar,
+    .btn-eliminar-confirmar {
         width: 100%;
     }
 }
